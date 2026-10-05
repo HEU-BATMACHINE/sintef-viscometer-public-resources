@@ -1,0 +1,132 @@
+@prefix chameo: <https://w3id.org/emmo/domain/characterisation-methodology/chameo#> .
+@prefix vis: <https://w3id.org/sintefviscometer/public/ontology#> .
+@prefix sintefmixer: <https://w3id.org/sintefmixer/public/ontology#> .
+@prefix wf: <https://w3id.org/sintefmixer/public/slurry-workflow#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix emmo: <https://w3id.org/emmo#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+vis:Ontology a owl:Ontology ;
+    owl:imports <https://w3id.org/emmo/1.0.3/disciplines/isq>,
+                <https://w3id.org/emmo/domain/characterisation-methodology/1.0.3/chameo> ;
+    rdfs:label "Slurry viscosity measurement ontology"@en ;
+    rdfs:comment """Maps the supplied viscometer table to measurement data points.
+A measurement is one session on a withdrawn sample, containing many data points.
+The three measurement indices are separate from Point No.: measurement 1 follows Stage 2
+mixing, measurement 2 follows Stage 3 scraping, and measurement 3 follows Stage 4 mixing.
+We reuse the existing slurry run URI.
+The schema supports any test name and run ID. Each imported measurement
+records its own testName and extracted sourceRunID, then links to its existing
+slurry run through inRun. No specific test or run is assigned in this file.
+The supplied example data point is retained only to illustrate the column mapping."""@en .
+
+# Classes
+vis:ViscosityMeasurement a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:subClassOf chameo:CharacterisationMeasurementProcess ;
+    rdfs:label "Viscosity measurement session"@en ;
+    rdfs:comment "One viscosity measurement session containing multiple shear-rate points. Use measurementIndex for session order within the existing run."@en .
+
+vis:WithdrawnSample a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:subClassOf chameo:Sample ;
+    rdfs:label "Withdrawn slurry sample"@en ;
+    rdfs:comment "The portion removed from the processing slurry for measurement. Its composition need not be duplicated here. Record its originating run and the stage documentation identifying its sampling point."@en .
+
+vis:DataPoint a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:subClassOf chameo:CharacterisationData ;
+    rdfs:label "Viscometer data point"@en ;
+    rdfs:comment "One table row. Each point has its own values, including temperature, torque and raw instrument status. Use distinct point URIs for each measurement/interval/row."@en .
+
+# Local quantity specialization: EMMO 1.0.3 ISQ has no named ShearRate class.
+vis:ShearRate a owl:Class ;
+    rdfs:subClassOf emmo:EMMO_2946d40b_24a1_47fa_8176_e3f79bb45064 ; # ISQDerivedQuantity
+    rdfs:label "Shear rate"@en ;
+    rdfs:comment "Rate of shear deformation reported by the viscometer, expressed in reciprocal seconds (1/s). This is a local specialization of EMMO ISQDerivedQuantity."@en .
+
+# Test metadata belongs to the whole measurement, not each point.
+vis:testName a owl:DatatypeProperty ;
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range xsd:string ;
+    rdfs:label "Test name"@en ; vis:sourceColumn "Test:" ;
+    rdfs:comment " Full test name from the export without modification."@en .
+
+vis:sourceRunID a owl:DatatypeProperty ;
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range xsd:integer ;
+    rdfs:label "Run ID extracted from test name"@en ;
+    rdfs:comment "Source metadata parsed from the RID token in each test name. Resolve against sintefmixer:hasRunID in the appropriate campaign, then add vis:inRun using that existing run URI. This value is not a new run identity. Do not link automatically if multiple runs match or another source ID disagrees."@en .
+
+# Connections to the processing run, sampling point and measurement session
+vis:inRun a owl:ObjectProperty ;
+    rdfs:domain vis:ViscosityMeasurement ;
+    rdfs:range sintefmixer:SlurryMixingRun ;
+    rdfs:comment "Links the measurement to the existing run URI from the slurry data."@en .
+
+vis:fromRun a owl:ObjectProperty ;
+    rdfs:domain vis:WithdrawnSample ;
+    rdfs:range sintefmixer:SlurryMixingRun .
+
+vis:sampledAtStage a owl:ObjectProperty ;
+    rdfs:domain vis:WithdrawnSample ;
+    rdfs:comment "Links to wf:Stage2Documentation, wf:Stage3Documentation or wf:Stage4Documentation. These are documentation resources, not executed stage activities. Stage 2 withdrawal was before final wall scraping; Stage 3 after scraping; Stage 4 after mixing."@en .
+
+vis:measuredSample a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:subPropertyOf chameo:hasMeasurementSample ;
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:WithdrawnSample .
+
+vis:measurementIndex a owl:DatatypeProperty ;
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range xsd:positiveInteger ;
+    rdfs:comment "Session order within the run: 1 at Stage 2, 2 at Stage 3, 3 at Stage 4. Not the Point No. column. This mapping is a recording convention, not an OWL constraint."@en .
+
+vis:hasPoint a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:generated ;
+    rdfs:subPropertyOf chameo:hasCharacterisationOutput ;
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:DataPoint .
+
+# Direct column mappings
+vis:sourceColumn a owl:AnnotationProperty .
+
+vis:pointNumber a owl:DatatypeProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "Point number"@en ; vis:sourceColumn "Point No." .
+
+vis:shearRate a owl:ObjectProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range vis:ShearRate ;
+    rdfs:label "Shear rate"@en ; vis:sourceColumn "Shear Rate" .
+
+# EMMO Stress
+vis:shearStress a owl:ObjectProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_d1917609_db5e_4b8a_9b76_ef1d6f860a81 ;
+    rdfs:label "Shear stress"@en ; vis:sourceColumn "Shear Stress" .
+
+# EMMO DynamicViscosity
+vis:viscosity a owl:ObjectProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_908da3d5_775e_425e_af96_33914618eb66 ;
+    rdfs:label "Reported viscosity"@en ; vis:sourceColumn "Viscosity" .
+
+# EMMO CelsiusTemperature
+vis:temperature a owl:ObjectProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_66bc9029_f473_45ff_bab9_c3509ff37a22 ;
+    rdfs:label "Reported temperature"@en ; vis:sourceColumn "Temperature" ;
+    rdfs:comment "Temperature reported for this viscometer data point. Do not equate it with the separate slurry-centre temperature check during mixing."@en .
+
+# EMMO Torque
+vis:torque a owl:ObjectProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_aaf9dd7f_0474_40d0_9606_02def8515249 ;
+    rdfs:label "Torque"@en ; vis:sourceColumn "Torque" .
+
+vis:status a owl:DatatypeProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range xsd:string ;
+    rdfs:label "Instrument status"@en ; vis:sourceColumn "Status" ;
+    rdfs:comment "Preserve the instrument's status text verbatim. The meaning of Dy_auto was not supplied; it is not interpreted as a validity flag or a measurement method."@en .
+
+vis:intervalNumber a owl:DatatypeProperty ;
+    rdfs:domain vis:DataPoint ; rdfs:range xsd:positiveInteger ;
+    rdfs:label "Interval number"@en ;
+    rdfs:comment "Optional if the full export supplies an actual interval number. 'Interval data:' is treated as a section heading here because the example contains no value beneath it. Do not infer interval 1 from Point No. 1. A measurement interval is not a slurry workflow stage."@en .
+
