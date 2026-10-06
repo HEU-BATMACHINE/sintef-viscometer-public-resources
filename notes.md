@@ -1,0 +1,3 @@
+- The ontology describes the measurement data in the original viscosity files in addition it also describes the associated metadata needed for post processing.
+- The script for parsing the individual files into one table for database import must be obtained from **[Eibar]**, the utils script adds a measurement index.
+- Some samples had their viscosity measured twice, for example **Run ID 2**.
