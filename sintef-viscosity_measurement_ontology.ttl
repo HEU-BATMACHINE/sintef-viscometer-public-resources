@@ -10,11 +10,30 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
 
-vis:Ontology a owl:Ontology ;
+<https://w3id.org/sintefviscometer/public/ontology> a owl:Ontology ;
     owl:imports <https://w3id.org/emmo/1.0.3/disciplines/isq>,
                 <https://w3id.org/emmo/domain/characterisation-methodology/1.0.3/chameo> ;
+    owl:versionIRI <https://w3id.org/sintefviscometer/public/ontology/1.0.0> ;
+    owl:versionInfo "1.0.0"@en ;
     skos:prefLabel "Slurry viscosity measurement ontology"@en ;
+    rdfs:label "Slurry viscosity measurement ontology"@en ;
+    dcterms:title "SINTEF slurry viscosity measurement ontology"@en ;
+    dcterms:description "Ontology for describing rotational viscometer measurements on slurry samples withdrawn during battery electrode slurry mixing. It models measurement sessions, withdrawn samples and individual data points (shear rate, shear stress, viscosity, temperature, torque, instrument status), maps each column of the viscometer export to a property, and links measurements to existing slurry mixing runs. Built on EMMO and CHAMEO."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    # TODO: confirm creators and dates (taken from the git history of this repository)
+    dcterms:creator "Sridevi Krishnamurthi (SINTEF)"@en ,
+                    "Sylvain Gouttebroze (SINTEF)"@en ;
+    dcterms:contributor "SINTEF"@en , "SINTEF Industry"@en ;
+    dcterms:publisher "SINTEF"@en ;
+    dcterms:created "2026-10-05"^^xsd:date ;
+    dcterms:issued "2026-10-05"^^xsd:date ;
+    dcterms:modified "2026-12-08"^^xsd:date ;
+    dcterms:bibliographicCitation "Krishnamurthi, S., Gouttebroze, S. (2026). SINTEF slurry viscosity measurement ontology (version 1.0.0). SINTEF. https://w3id.org/sintefviscometer/public/ontology/1.0.0"@en ;
+    vann:preferredNamespacePrefix "vis" ;
+    vann:preferredNamespaceUri <https://w3id.org/sintefviscometer/public/ontology#> ;
     rdfs:comment """Maps the supplied viscometer table to measurement data points.
 A measurement is one session on a withdrawn sample, containing many data points.
 The three measurement indices are separate from Point No.: measurement 1 follows Stage 2
@@ -71,7 +90,8 @@ vis:inRun a owl:ObjectProperty ;
 vis:fromRun a owl:ObjectProperty ;
     skos:prefLabel "From run"@en ;
     rdfs:domain vis:WithdrawnSample ;
-    rdfs:range sintefmixer:SlurryMixingRun .
+    rdfs:range sintefmixer:SlurryMixingRun ;
+    rdfs:comment "Links a withdrawn sample to the existing slurry mixing run it was taken from."@en .
 
 vis:sampledAtStage a owl:ObjectProperty ;
     skos:prefLabel "Sampled at stage"@en ;
@@ -83,7 +103,8 @@ vis:measuredSample a owl:ObjectProperty ;
     skos:prefLabel "Measured sample"@en ;
     rdfs:subPropertyOf prov:used ;
     rdfs:subPropertyOf chameo:hasMeasurementSample ;
-    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:WithdrawnSample .
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:WithdrawnSample ;
+    rdfs:comment "Links a viscosity measurement session to the withdrawn slurry sample that was measured."@en .
 
 vis:measurementIndex a owl:DatatypeProperty ;
     skos:prefLabel "Measurement index"@en ;
@@ -94,31 +115,37 @@ vis:hasPoint a owl:ObjectProperty ;
     skos:prefLabel "Has point"@en ;
     rdfs:subPropertyOf prov:generated ;
     rdfs:subPropertyOf chameo:hasCharacterisationOutput ;
-    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:DataPoint .
+    rdfs:domain vis:ViscosityMeasurement ; rdfs:range vis:DataPoint ;
+    rdfs:comment "Links a viscosity measurement session to one of the data points (table rows) it produced."@en .
 
 # Direct column mappings
 vis:sourceColumn a owl:AnnotationProperty ;
     skos:prefLabel "Source column"@en ;
     rdfs:domain rdf:Property ;
-    rdfs:range xsd:string .
+    rdfs:range xsd:string ;
+    rdfs:comment "Name of the column in the viscometer export table that a property is mapped from."@en .
 
 vis:pointNumber a owl:DatatypeProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range xsd:positiveInteger ;
-    skos:prefLabel "Point number"@en ; vis:sourceColumn "Point No." .
+    skos:prefLabel "Point number"@en ; vis:sourceColumn "Point No." ;
+    rdfs:comment "Row number of the data point within its measurement session, as given in the Point No. column. Not the measurement index."@en .
 
 vis:shearRate a owl:ObjectProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range vis:ShearRate ;
-    skos:prefLabel "Shear rate"@en ; vis:sourceColumn "Shear Rate" .
+    skos:prefLabel "Shear rate"@en ; vis:sourceColumn "Shear Rate" ;
+    rdfs:comment "Shear rate applied at this data point, in reciprocal seconds (1/s)."@en .
 
 # EMMO Stress
 vis:shearStress a owl:ObjectProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_d1917609_db5e_4b8a_9b76_ef1d6f860a81 ;
-    skos:prefLabel "Shear stress"@en ; vis:sourceColumn "Shear Stress" .
+    skos:prefLabel "Shear stress"@en ; vis:sourceColumn "Shear Stress" ;
+    rdfs:comment "Shear stress reported by the viscometer at this data point, as an EMMO Stress quantity."@en .
 
 # EMMO DynamicViscosity
 vis:viscosity a owl:ObjectProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_908da3d5_775e_425e_af96_33914618eb66 ;
-    skos:prefLabel "Reported viscosity"@en ; vis:sourceColumn "Viscosity" .
+    skos:prefLabel "Reported viscosity"@en ; vis:sourceColumn "Viscosity" ;
+    rdfs:comment "Dynamic viscosity reported by the viscometer at this data point, as an EMMO DynamicViscosity quantity."@en .
 
 # EMMO CelsiusTemperature
 vis:temperature a owl:ObjectProperty ;
@@ -129,7 +156,8 @@ vis:temperature a owl:ObjectProperty ;
 # EMMO Torque
 vis:torque a owl:ObjectProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range emmo:EMMO_aaf9dd7f_0474_40d0_9606_02def8515249 ;
-    skos:prefLabel "Torque"@en ; vis:sourceColumn "Torque" .
+    skos:prefLabel "Torque"@en ; vis:sourceColumn "Torque" ;
+    rdfs:comment "Torque measured on the viscometer spindle at this data point, as an EMMO Torque quantity."@en .
 
 vis:status a owl:DatatypeProperty ;
     rdfs:domain vis:DataPoint ; rdfs:range xsd:string ;
