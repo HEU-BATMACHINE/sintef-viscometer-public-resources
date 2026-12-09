@@ -46,27 +46,39 @@ The supplied example data point is retained only to illustrate the column mappin
 
 # Classes
 vis:ViscosityMeasurement a owl:Class ;
+    emmo:EMMO_967080e5_2f42_4eb2_a3a9_c58143e835f9 "Rotational viscometer measurement session on a withdrawn slurry sample"@en ;
     rdfs:subClassOf prov:Activity ;
     rdfs:subClassOf chameo:CharacterisationMeasurementProcess ;
-    skos:prefLabel "Viscosity measurement session"@en ;
+    skos:prefLabel "ViscosityMeasurement"@en ;
+    rdfs:label "ViscosityMeasurement"@en ;
+    skos:altLabel "Viscosity measurement session"@en ;
     rdfs:comment "One viscosity measurement session containing multiple shear-rate points. Use measurementIndex for session order within the existing run."@en .
 
 vis:WithdrawnSample a owl:Class ;
+    emmo:EMMO_967080e5_2f42_4eb2_a3a9_c58143e835f9 "Slurry portion withdrawn from a mixing run for measurement"@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:subClassOf chameo:Sample ;
-    skos:prefLabel "Withdrawn slurry sample"@en ;
+    skos:prefLabel "WithdrawnSample"@en ;
+    rdfs:label "WithdrawnSample"@en ;
+    skos:altLabel "Withdrawn slurry sample"@en ;
     rdfs:comment "The portion removed from the processing slurry for measurement. Its composition need not be duplicated here. Record its originating run and the stage documentation identifying its sampling point."@en .
 
 vis:DataPoint a owl:Class ;
+    emmo:EMMO_967080e5_2f42_4eb2_a3a9_c58143e835f9 "Single row of data from a viscometer measurement"@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:subClassOf chameo:CharacterisationData ;
-    skos:prefLabel "Viscometer data point"@en ;
+    skos:prefLabel "DataPoint"@en ;
+    rdfs:label "DataPoint"@en ;
+    skos:altLabel "Viscometer data point"@en ;
     rdfs:comment "One table row. Each point has its own values, including temperature, torque and raw instrument status. Use distinct point URIs for each measurement/interval/row."@en .
 
 # Local quantity specialization: EMMO 1.0.3 ISQ has no named ShearRate class.
 vis:ShearRate a owl:Class ;
+    emmo:EMMO_967080e5_2f42_4eb2_a3a9_c58143e835f9 "Rate of shear deformation of a fluid"@en ;
     rdfs:subClassOf emmo:EMMO_2946d40b_24a1_47fa_8176_e3f79bb45064 ; # ISQDerivedQuantity
-    skos:prefLabel "Shear rate"@en ;
+    skos:prefLabel "ShearRate"@en ;
+    rdfs:label "ShearRate"@en ;
+    skos:altLabel "Shear rate"@en ;
     rdfs:comment "Rate of shear deformation reported by the viscometer, expressed in reciprocal seconds (1/s). This is a local specialization of EMMO ISQDerivedQuantity."@en .
 
 # Test metadata belongs to the whole measurement, not each point.

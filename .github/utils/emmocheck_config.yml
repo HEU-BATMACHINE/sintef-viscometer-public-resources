@@ -1,0 +1,4 @@
+# Configuration for emmocheck, used by .github/workflows/ci_tests.yml
+skip:
+  # Quantity dimensions are defined in the imported EMMO units, not in sintef-viscosity_measurement_ontology.ttl
+  - test_quantity_dimension
